@@ -190,6 +190,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* ---------- verse action bar ---------- */
 .actionbar{position:fixed;left:50%;bottom:74px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:30;background:var(--leather-2);border:1px solid color-mix(in srgb,var(--gilt) 35%,transparent);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:10px 12px;display:flex;flex-direction:column;gap:8px;width:min(560px,calc(100% - 24px));transition:all .22s ease}
 .actionbar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.actionbar.top{bottom:auto;top:62px}
+.actionbar.min{width:auto;padding:6px 8px;gap:0}
+.actionbar.min .swatches,.actionbar.min .ab-actions{display:none}
+.actionbar.min .ab-top{gap:6px}
+.abexp{display:none}.actionbar.min .abexp{display:inline-flex}
+.sw.auto{background:conic-gradient(#f3cf4f,#78c070,#6ea6ef,#ef84ab,#a986e8,#f3cf4f);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .ab-top{display:flex;align-items:center;gap:8px}
 .ab-ref{font-weight:700;color:var(--gilt-soft);font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swatches{display:flex;gap:7px}
@@ -477,6 +483,7 @@ body.playing #narrBtn::after{content:"";width:7px;height:7px;border-radius:50%;b
 <div class="actionbar" id="actionbar" role="toolbar" aria-label="Verse actions">
   <div class="ab-top">
     <div class="ab-ref" id="abRef"></div>
+    <button class="icon-btn abexp" id="abExp" aria-label="Show toolbar">▴ Tools</button>
     <div class="swatches" id="swatches"></div>
   </div>
   <div class="ab-actions">
@@ -487,6 +494,7 @@ body.playing #narrBtn::after{content:"";width:7px;height:7px;border-radius:50%;b
     <button class="icon-btn" id="abCompare">Compare</button>
     <button class="icon-btn" id="abCopy">Copy</button>
     <button class="icon-btn" id="abShare">Image</button>
+    <button class="icon-btn" id="abMin" aria-label="Minimize toolbar" title="Minimize">▾</button>
     <button class="icon-btn" id="abClose" aria-label="Clear selection">✕</button>
   </div>
 </div>
@@ -530,7 +538,7 @@ body.playing #narrBtn::after{content:"";width:7px;height:7px;border-radius:50%;b
 <div class="ver" id="ver" aria-hidden="true"></div>
 
 <script>
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 const BOOKS = [["GEN","Genesis",50,[31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26]],["EXO","Exodus",40,[22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38]],["LEV","Leviticus",27,[17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,46,34]],["NUM","Numbers",36,[54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,50,13,32,22,29,35,41,30,25,18,65,23,31,40,16,54,42,56,29,34,13]],["DEU","Deuteronomy",34,[46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12]],["JOS","Joshua",24,[18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33]],["JDG","Judges",21,[36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25]],["RUT","Ruth",4,[22,23,18,22]],["1SA","1 Samuel",31,[28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,15,23,29,22,44,25,12,25,11,31,13]],["2SA","2 Samuel",24,[27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25]],["1KI","1 Kings",22,[53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,53]],["2KI","2 Kings",25,[18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30]],["1CH","1 Chronicles",29,[54,55,24,43,26,81,40,40,44,14,47,40,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30]],["2CH","2 Chronicles",36,[17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23]],["EZR","Ezra",10,[11,70,13,24,17,22,28,36,15,44]],["NEH","Nehemiah",13,[11,20,32,23,19,19,73,18,38,39,36,47,31]],["EST","Esther",10,[22,23,15,17,14,14,10,17,32,3]],["JOB","Job",42,[22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,24,34,17]],["PSA","Psalms",150,[6,12,8,8,12,10,17,9,20,18,7,8,6,7,5,11,15,50,14,9,13,31,6,10,22,12,14,9,11,12,24,11,22,22,28,12,40,22,13,17,13,11,5,26,17,11,9,14,20,23,19,9,6,7,23,13,11,11,17,12,8,12,11,10,13,20,7,35,36,5,24,20,28,23,10,12,20,72,13,19,16,8,18,12,13,17,7,18,52,17,16,15,5,23,11,13,12,9,9,5,8,28,22,35,45,48,43,13,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,13,10,7,12,15,21,10,20,14,9,6]],["PRO","Proverbs",31,[33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31]],["ECC","Ecclesiastes",12,[18,26,22,16,20,12,29,17,18,20,10,14]],["SNG","Song of Solomon",8,[17,17,11,16,16,13,13,14]],["ISA","Isaiah",66,[31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24]],["JER","Jeremiah",52,[19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34]],["LAM","Lamentations",5,[22,22,66,22,22]],["EZK","Ezekiel",48,[28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35]],["DAN","Daniel",12,[21,49,30,37,31,28,28,27,27,21,45,13]],["HOS","Hosea",14,[11,23,5,19,15,11,16,14,17,15,12,14,16,9]],["JOL","Joel",3,[20,32,21]],["AMO","Amos",9,[15,16,15,13,27,14,17,14,15]],["OBA","Obadiah",1,[21]],["JON","Jonah",4,[17,10,10,11]],["MIC","Micah",7,[16,13,12,13,15,16,20]],["NAM","Nahum",3,[15,13,19]],["HAB","Habakkuk",3,[17,20,19]],["ZEP","Zephaniah",3,[18,15,20]],["HAG","Haggai",2,[15,23]],["ZEC","Zechariah",14,[21,13,10,14,11,15,14,23,17,12,17,14,9,21]],["MAL","Malachi",4,[14,17,18,6]],["MAT","Matthew",28,[25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20]],["MRK","Mark",16,[45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20]],["LUK","Luke",24,[80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53]],["JHN","John",21,[51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25]],["ACT","Acts",28,[26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31]],["ROM","Romans",16,[32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27]],["1CO","1 Corinthians",16,[31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24]],["2CO","2 Corinthians",13,[24,17,18,18,21,18,16,24,15,18,33,21,14]],["GAL","Galatians",6,[24,21,29,31,26,18]],["EPH","Ephesians",6,[23,22,21,32,33,24]],["PHP","Philippians",4,[30,30,21,23]],["COL","Colossians",4,[29,23,25,18]],["1TH","1 Thessalonians",5,[10,20,13,18,28]],["2TH","2 Thessalonians",3,[12,17,18]],["1TI","1 Timothy",6,[20,15,16,16,25,21]],["2TI","2 Timothy",4,[18,26,17,22]],["TIT","Titus",3,[16,15,15]],["PHM","Philemon",1,[25]],["HEB","Hebrews",13,[14,18,19,16,14,20,28,13,28,39,40,29,25]],["JAS","James",5,[27,26,18,17,20]],["1PE","1 Peter",5,[25,25,22,19,14]],["2PE","2 Peter",3,[21,22,18]],["1JN","1 John",5,[10,29,24,21,21]],["2JN","2 John",1,[13]],["3JN","3 John",1,[14]],["JUD","Jude",1,[25]],["REV","Revelation",22,[20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21]]];
 const TR = {
   BBE:{name:"Bible in Basic English",desc:"The easiest to read. Uses about 850 everyday words.",g:"Easiest to read"},
@@ -627,10 +635,10 @@ function dbWrite(id, data){
 }
 let profT;
 function saveProfile(){ mirror(); clearTimeout(profT); profT=setTimeout(()=>dbWrite("profile", JSON.parse(JSON.stringify(S.profile))), 900); scheduleBoard(); }
-function setHL(key, color, text){
+function setHL(key, color, text, g){
   const id="hl_"+key;
   if (!color){ delete S.hl[key]; dbWrite(id,null); }
-  else { S.hl[key]={key,color,text,tr:S.profile.tr,t:Date.now()}; dbWrite(id,S.hl[key]); }
+  else { const old=S.hl[key]; const grp = g===undefined ? (old&&old.g) : g; S.hl[key]={key,color,text,tr:S.profile.tr,t:Date.now()}; if (grp) S.hl[key].g=grp; dbWrite(id,S.hl[key]); }
   scheduleBoard();
 }
 function saveNote(n){ S.notes[n.id]=n; dbWrite("n_"+n.id, n); scheduleBoard(); }
@@ -1164,6 +1172,11 @@ flow.addEventListener("click",e=>{
   const nm=e.target.closest(".nm"); if (nm){ e.stopPropagation(); openPerson(nm.dataset.pid); return; }
   const el=e.target.closest(".v"); if (!el) return;
   const v=+el.dataset.v;
+  const hk=S.hl[keyOf(st.b,st.c,v)];
+  if (!st.sel.size && hk && hk.g){
+    Object.values(S.hl).forEach(x=>{ if (x.g===hk.g){ const p=parseKey(x.key); if (p.b===st.b && p.c===st.c){ st.sel.add(p.v); const e2=flow.querySelector(`.v[data-v="${p.v}"]`); if (e2) e2.classList.add("sel"); } } });
+    showActionbar(); return;
+  }
   st.sel.has(v)?st.sel.delete(v):st.sel.add(v);
   el.classList.toggle("sel");
   st.sel.size?showActionbar():hideActionbar();
@@ -1181,19 +1194,42 @@ function showActionbar(){
   const cur=selRange().map(v=>S.hl[keyOf(st.b,st.c,v)]?.color);
   const allSame=cur.every(x=>x===cur[0])?cur[0]:null;
   COLORS.forEach(c=>sw.append(h("button",{class:"sw"+(allSame===c?" on":""),"data-c":c,title:"Highlight · "+S.profile.cats[c],"aria-label":"Highlight "+S.profile.cats[c],onclick:()=>applyHL(c)})));
+  if (SAMPLE) sw.prepend(h("button",{class:"sw auto",title:"Let AI pick the category","aria-label":"Let AI pick the highlight category",onclick:autoHL},"✦"));
   sw.append(h("button",{class:"sw clear",title:"Remove highlight","aria-label":"Remove highlight",onclick:()=>applyHL(null)},"⌀"));
   const allBm=selRange().every(v=>S.profile.bookmarks.some(x=>x.key===keyOf(st.b,st.c,v)&&!x.page));
   $("#abBm").textContent=allBm?"Unbookmark":"Bookmark";
-  $("#actionbar").classList.add("show");
+  const ab=$("#actionbar"); ab.classList.add("show");
+  // keep the bar out of the way of the verses you picked
+  const els=selRange().map(v=>flow.querySelector(`.v[data-v="${v}"]`)).filter(Boolean);
+  const low=els.some(e=>{ const r=e.getBoundingClientRect(); return r.bottom>innerHeight-ab.offsetHeight-110 && r.width>0; });
+  const high=els.some(e=>{ const r=e.getBoundingClientRect(); return r.top<ab.offsetHeight+80 && r.width>0; });
+  ab.classList.toggle("top", low && !high);
 }
-function hideActionbar(){ $("#actionbar").classList.remove("show"); }
+function hideActionbar(){ $("#actionbar").classList.remove("show","min"); }
 function clearSel(){ st.sel.clear(); flow.querySelectorAll(".v.sel").forEach(e=>e.classList.remove("sel")); hideActionbar(); }
 function applyHL(color){
   const vs=(st.data[S.profile.tr]||[])[st.c-1]||[];
-  selRange().forEach(v=>setHL(keyOf(st.b,st.c,v),color,vs[v-1]||""));
+  const sel=selRange();
+  if (!color){ // removing: take out the whole group each selected verse belongs to
+    const groups=new Set(sel.map(v=>(S.hl[keyOf(st.b,st.c,v)]||{}).g).filter(Boolean));
+    Object.values(S.hl).forEach(x=>{ if (x.g && groups.has(x.g)) setHL(x.key,null); });
+    sel.forEach(v=>setHL(keyOf(st.b,st.c,v),null));
+  } else { const g=sel.length>1 ? nid() : null; sel.forEach(v=>setHL(keyOf(st.b,st.c,v),color,vs[v-1]||"",g)); }
   decorate(); toast(color?`Highlighted · ${S.profile.cats[color]}`:"Highlight removed"); clearSel(); renderJournalIfOpen();
 }
+async function autoHL(){
+  const text=selText(), label=selLabel();
+  const cats=COLORS.map(c=>`${c}: ${S.profile.cats[c]}`).join("; ");
+  const btn=document.querySelector(".sw.auto"); if (btn){ btn.textContent="…"; btn.disabled=true; }
+  try{
+    const r=await askJSON(`A Christian reader is highlighting ${label}: "${text}". Their highlight categories are: ${cats}. Pick the ONE category that best fits what this passage is mainly about. Reply with ONLY JSON: {"color":"one of ${COLORS.join("|")}","why":"under 12 words"}`,null,true);
+    const c=COLORS.includes(r.color)?r.color:null; if (!c) throw 0;
+    applyHL(c); toast(`✦ ${S.profile.cats[c]}: ${r.why||""}`);
+  }catch(e){ toast("Couldn't pick a category right now. Choose one yourself."); if (btn){ btn.textContent="✦"; btn.disabled=false; } }
+}
 $("#abClose").onclick=clearSel;
+$("#abMin").onclick=()=>$("#actionbar").classList.add("min");
+$("#abExp").onclick=()=>$("#actionbar").classList.remove("min");
 $("#abBm").onclick=()=>{
   const vs=(st.data[S.profile.tr]||[])[st.c-1]||[];
   const a=selRange(); const keys=a.map(v=>keyOf(st.b,st.c,v));
@@ -1435,7 +1471,7 @@ function setDark(on){
 function openSettings(){
   const p=S.profile, w=h("div");
   const fsLbl=h("span",{text:p.fs+"px",style:"min-width:44px;text-align:center;font-variant-numeric:tabular-nums"});
-  const fs=(d)=>{ p.fs=Math.max(14,Math.min(28,p.fs+d)); fsLbl.textContent=p.fs+"px"; applySettings(); relayout(); saveProfile(); };
+  const fs=(d)=>{ p.fs=Math.max(10,Math.min(30,p.fs+d)); fsLbl.textContent=p.fs+"px"; applySettings(); relayout(); saveProfile(); };
   w.append(
     h("div",{class:"set-row"},h("span",{class:"l",text:"Text size"}),h("div",{style:"display:flex;align-items:center;gap:6px"},h("button",{class:"ghostbtn",onclick:()=>fs(-1),"aria-label":"Smaller text"},"A−"),fsLbl,h("button",{class:"ghostbtn",onclick:()=>fs(1),"aria-label":"Larger text"},"A+"))),
     h("div",{class:"set-row"},h("span",{class:"l",text:"Dark mode"}),seg([["off","Off"],["on","On"]],isDark()?"on":"off",v=>{ setDark(v==="on"); closeModal(); openSettings(); })),
@@ -1986,11 +2022,11 @@ function renderJournal(){
     const list=all.filter(x=>hlFilter==="all"||x.color===hlFilter);
     if (!list.length){ body.append(h("div",{class:"empty"},h("div",{class:"big",text:all.length?"Nothing in this category yet":"No highlights yet"}),"Tap any verse on the page, then pick a color. Each color is a category you can rename, like Promises or Prayer.")); return; }
     const item=(x)=>{ const p=parseKey(x.key);
-      const recolor=h("div",{class:"recolor"},h("span",{class:"muted",style:"font-size:12px",text:"Move to:"}),...COLORS.map(c=>h("button",{class:"rc dot "+c+(x.color===c?" on":""),title:S.profile.cats[c],"aria-label":"Move to "+S.profile.cats[c],onclick:()=>{ if (x.color===c) return; setHL(x.key,c,x.text); decorate(); renderJournal(); toast("Moved to "+S.profile.cats[c]); }})));
+      const recolor=h("div",{class:"recolor"},h("span",{class:"muted",style:"font-size:12px",text:"Move to:"}),...COLORS.map(c=>h("button",{class:"rc dot "+c+(x.color===c?" on":""),title:S.profile.cats[c],"aria-label":"Move to "+S.profile.cats[c],onclick:()=>{ if (x.color===c) return; const grp=Object.values(S.hl).filter(y=>x.g && y.g===x.g); (grp.length?grp:[x]).forEach(y=>setHL(y.key,c,y.text)); decorate(); renderJournal(); toast("Moved to "+S.profile.cats[c]); }})));
       return h("div",{class:"item"},h("div",{class:"bar "+x.color}),
         h("div",{class:"ttl"},h("span",{text:refLabel(p.b,p.c,p.v)}),h("span",{class:"k",text:S.profile.cats[x.color]+" · "+(x.tr||"")})),
         h("div",{class:"txt",text:x.text||""}), recolor,
-        h("div",{class:"acts"},h("button",{class:"mini",onclick:()=>goKey(x.key)},"Go to verse"),h("button",{class:"mini",onclick:()=>{ explainTarget={b:p.b,c:p.c,vs:[p.v]}; openStudy("explain"); }},"✦ Explain"),h("button",{class:"mini",onclick:()=>openMemorize(x.key,x.text)},"Memorize"),h("button",{class:"mini",onclick:()=>{ setHL(x.key,null); decorate(); renderJournal(); }},"Remove"))); };
+        h("div",{class:"acts"},h("button",{class:"mini",onclick:()=>goKey(x.key)},"Go to verse"),h("button",{class:"mini",onclick:()=>{ explainTarget={b:p.b,c:p.c,vs:[p.v]}; openStudy("explain"); }},"✦ Explain"),h("button",{class:"mini",onclick:()=>openMemorize(x.key,x.text)},"Memorize"),h("button",{class:"mini",onclick:()=>{ const grp=Object.values(S.hl).filter(y=>x.g && y.g===x.g); (grp.length?grp:[x]).forEach(y=>setHL(y.key,null)); decorate(); renderJournal(); }},"Remove"))); };
     if (hlView==="book"){
       const counts={}; list.forEach(x=>{ const b=parseKey(x.key).b; counts[b]=(counts[b]||0)+1; });
       if (hlBook!=null && counts[hlBook]){
@@ -2467,6 +2503,7 @@ async function micStop(){
     const r=await SAMPLE({contents:[{role:"user",parts:[{inlineData:{mimeType:"audio/wav",data}},{text:"Transcribe this speech exactly as spoken, as clean written text with punctuation. Spell Bible books, names and places correctly. Reply with only the transcription, nothing else. If there is no speech, reply with nothing."}]}]},{fast:true});
     const t=String(r.text||"").trim().replace(/^["“]|["”]$/g,"");
     target.value=(before?before+" ":"")+t; if (!t) toast("I didn't catch that. Try again a little closer to the mic.");
+    const cb=Mic.onDone; Mic.onDone=null; if (cb && t){ btn.classList.remove("busy"); btn.disabled=false; cb(t); return; }
   }catch(e){
     target.value=before;
     toast(e&&e.code==="too_big" ? "That recording was too long for the AI helper. Update the helper (see setup) or keep it shorter." : e&&e.code==="rate_limited" ? "The free AI limit was hit for the moment. Try again in a minute." : "Couldn't type that out. Try again.");
@@ -2474,8 +2511,8 @@ async function micStop(){
   btn.classList.remove("busy"); btn.disabled=false; target.focus();
   target.dispatchEvent(new Event("input"));
 }
-function micToggle(btn,target){ if (Mic.btn) micStop(); else micStart(btn,target); }
-$("#askMic").onclick=()=>micToggle($("#askMic"),$("#askInput"));
+function micToggle(btn,target,onDone){ if (Mic.btn) micStop(); else { Mic.onDone=onDone||null; micStart(btn,target); } }
+$("#askMic").onclick=()=>micToggle($("#askMic"),$("#askInput"),(t)=>{ if (t) sendAsk($("#askInput").value); });
 
 /* ---------- keyboard & resize ---------- */
 document.addEventListener("keydown",e=>{
